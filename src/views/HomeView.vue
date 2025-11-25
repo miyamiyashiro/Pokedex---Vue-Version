@@ -7,24 +7,38 @@ import PokemonCard from '../components/PokemonCard.vue';
 // "ref" cria variáveis que o Vue fica vigiando. Se mudarem, a tela atualiza sozinha.
 const pokemons = ref([]);      // Nossa lista de pokémons (começa vazia)
 const searchText = ref("");    // O que está escrito na barra de busca
+const offset = ref(0);
+const limit = 20;
 
 // --- MÉTODOS (As Ações) ---
 
 // Carrega a lista inicial (Igual ao seu loadPokemonList antigo)
 const loadList = async () => {
   try {
-    const list = await PokemonService.getPokemonList();
+    // Passamos o limite e o offset atual
+    const list = await PokemonService.getPokemonList(limit, offset.value);
     
-    // Limpa a lista atual antes de começar
     pokemons.value = [];
-
-    // Para cada item, busca os detalhes e adiciona na lista
     for (const item of list) {
       const pokemonDetails = await PokemonService.getPokemonByName(item.name);
       pokemons.value.push(pokemonDetails);
     }
   } catch (error) {
     console.error("Erro ao carregar lista:", error);
+  }
+};
+
+const nextPage = () => {
+  offset.value += limit; // Pula para os próximos 20
+  loadList();
+  window.scrollTo(0, 0); // Sobe a tela pro topo
+};
+
+const prevPage = () => {
+  if (offset.value >= limit) { // Só volta se não estiver na primeira página
+    offset.value -= limit;
+    loadList();
+    window.scrollTo(0, 0);
   }
 };
 
@@ -73,6 +87,11 @@ onMounted(() => {
       :key="item.name" 
       :pokemon="item" 
     />
+
+    <div class="pagination" v-if="!searchText">
+    <button @click="prevPage" :disabled="offset === 0">Anterior</button>
+    <button @click="nextPage">Próximo</button>
+  </div>
   </main>
 </template>
 

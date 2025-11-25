@@ -4,8 +4,8 @@ import { Pokemon } from "../models/PokemonModel.js";
 const BASE_URL = "https://pokeapi.co/api/v2/pokemon/";
 
 export class PokemonService {
-  static async getPokemonList(limit = 100) {
-    const response = await fetch(`${BASE_URL}?limit=${limit}`);
+  static async getPokemonList(limit = 20, offset = 0) {
+    const response = await fetch(`${BASE_URL}?limit=${limit}&offset=${offset}`);
     const data = await response.json();
     return data.results;
   }
