@@ -3,19 +3,17 @@ import { ref, onMounted } from 'vue';
 import { PokemonService } from '../services/PokemonService.js';
 import PokemonCard from '../components/PokemonCard.vue';
 
-// --- DADOS (O Estado da sua aplicação) ---
+//dados
 // "ref" cria variáveis que o Vue fica vigiando. Se mudarem, a tela atualiza sozinha.
-const pokemons = ref([]);      // Nossa lista de pokémons (começa vazia)
-const searchText = ref("");    // O que está escrito na barra de busca
+const pokemons = ref([]);      
+const searchText = ref("");    
 const offset = ref(0);
 const limit = 20;
 
-// --- MÉTODOS (As Ações) ---
+//metodos
 
-// Carrega a lista inicial (Igual ao seu loadPokemonList antigo)
 const loadList = async () => {
   try {
-    // Passamos o limite e o offset atual
     const list = await PokemonService.getPokemonList(limit, offset.value);
     
     pokemons.value = [];
@@ -29,22 +27,20 @@ const loadList = async () => {
 };
 
 const nextPage = () => {
-  offset.value += limit; // Pula para os próximos 20
+  offset.value += limit; 
   loadList();
-  window.scrollTo(0, 0); // Sobe a tela pro topo
+  window.scrollTo(0, 0); 
 };
 
 const prevPage = () => {
-  if (offset.value >= limit) { // Só volta se não estiver na primeira página
+  if (offset.value >= limit) { 
     offset.value -= limit;
     loadList();
     window.scrollTo(0, 0);
   }
 };
 
-// Realiza a busca (Igual ao seu searchPokemon antigo)
 const searchPokemon = async () => {
-  // Se a busca estiver vazia, recarrega a lista completa
   if (!searchText.value.trim()) {
     loadList();
     return;
@@ -52,15 +48,12 @@ const searchPokemon = async () => {
 
   try {
     const pokemon = await PokemonService.getPokemonByName(searchText.value.trim());
-    // Atualiza a lista para ter SÓ esse pokémon
     pokemons.value = [pokemon]; 
   } catch (error) {
     alert("Pokémon não encontrado!");
   }
 };
 
-// --- CICLO DE VIDA ---
-// onMounted é executado assim que a página nasce (substituto do seu DOMContentLoaded)
 onMounted(() => {
   loadList();
 });
@@ -96,7 +89,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* Estilos específicos desta tela, baseados no seu CSS antigo */
 header {
   background-color: violet;
   color: black;
@@ -139,4 +131,5 @@ button {
 button:hover {
   background-color: rgb(75, 165, 213);
 }
+
 </style>
